@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Iniciar sesión — Martis</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+    <style>
+        .login-wrap {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--beige);
+            padding: 2rem;
+        }
+        .login-card {
+            background: var(--blanco);
+            border-radius: 20px;
+            padding: 2.5rem 2.8rem;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 8px 40px rgba(43,32,32,0.10);
+        }
+        .login-logo {
+            font-family: var(--fuente-titulo);
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-align: center;
+            color: var(--negro);
+            margin-bottom: 0.3rem;
+        }
+        .login-sub {
+            text-align: center;
+            font-size: 0.82rem;
+            color: var(--gris);
+            margin-bottom: 2rem;
+        }
+        .tabs-auth {
+            display: flex;
+            gap: 0;
+            margin-bottom: 1.8rem;
+            background: var(--beige);
+            border-radius: 10px;
+            padding: 4px;
+        }
+        .tab-auth {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 0.5rem;
+            border-radius: 8px;
+            font-family: var(--fuente-body);
+            font-size: 0.875rem;
+            cursor: pointer;
+            color: var(--gris);
+            transition: all 0.2s;
+        }
+        .tab-auth.activo {
+            background: var(--blanco);
+            color: var(--negro);
+            font-weight: 500;
+            box-shadow: 0 2px 8px rgba(43,32,32,0.08);
+        }
+        .form-login { display: flex; flex-direction: column; gap: 1rem; }
+        .form-login .campo { display: flex; flex-direction: column; gap: 0.4rem; }
+        .form-login label {
+            font-size: 0.78rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--gris);
+        }
+        .form-login input {
+            border: 1px solid var(--beige-oscuro);
+            background: var(--blanco);
+            padding: 0.65rem 0.9rem;
+            border-radius: 8px;
+            font-family: var(--fuente-body);
+            font-size: 0.9rem;
+            color: var(--negro);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .form-login input:focus { border-color: var(--rosa); }
+        .btn-login {
+            margin-top: 0.5rem;
+        }
+        .msg-login {
+            font-size: 0.84rem;
+            text-align: center;
+            min-height: 1.2em;
+            color: var(--rosa);
+        }
+        .link-tienda {
+            text-align: center;
+            margin-top: 1.2rem;
+            font-size: 0.82rem;
+            color: var(--gris);
+        }
+        .link-tienda a {
+            color: var(--rosa);
+            text-decoration: none;
+        }
+        .link-tienda a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="login-wrap">
+        <div class="login-card">
+            <div class="login-logo">MARTIS</div>
+            <p class="login-sub">Tu tienda de ropa favorita</p>
+
+            <div class="tabs-auth">
+                <button class="tab-auth activo" id="tab-entrar" onclick="mostrarTab('login')">Iniciar sesión</button>
+                <button class="tab-auth" id="tab-crear" onclick="mostrarTab('registro')">Crear cuenta</button>
+            </div>
+
+            <!-- Login -->
+            <div id="panel-login">
+                <div class="form-login">
+                    <div class="campo">
+                        <label for="login-email">Correo</label>
+                        <input type="email" id="login-email" placeholder="correo@ejemplo.com" />
+                    </div>
+                    <div class="campo">
+                        <label for="login-pass">Contraseña</label>
+                        <input type="password" id="login-pass" placeholder="••••••••" />
+                    </div>
+                    <button class="btn-primario btn-full btn-login" onclick="hacerLogin()">Entrar</button>
+                    <p class="msg-login" id="msg-login"></p>
+                </div>
+            </div>
+
+            <!-- Registro -->
+            <div id="panel-registro" style="display:none">
+                <div class="form-login">
+                    <div class="campo">
+                        <label for="reg-nombre">Nombre</label>
+                        <input type="text" id="reg-nombre" placeholder="Ana Martínez" />
+                    </div>
+                    <div class="campo">
+                        <label for="reg-email">Correo</label>
+                        <input type="email" id="reg-email" placeholder="correo@ejemplo.com" />
+                    </div>
+                    <div class="campo">
+                        <label for="reg-pass">Contraseña</label>
+                        <input type="password" id="reg-pass" placeholder="Mínimo 6 caracteres" />
+                    </div>
+                    <button class="btn-primario btn-full btn-login" onclick="hacerRegistro()">Crear cuenta</button>
+                    <p class="msg-login" id="msg-registro"></p>
+                </div>
+            </div>
+
+            <p class="link-tienda">¿Solo quieres ver productos? <a href="index.html">Ir a la tienda →</a></p>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        // Si ya hay sesion, redirigir
+        API.me().then(u => {
+            if (u) window.location.href = u.rol === 'admin' ? 'admin.html' : 'index.html';
+        });
+
+        function mostrarTab(tab) {
+            document.getElementById('panel-login').style.display    = tab === 'login'    ? 'block' : 'none';
+            document.getElementById('panel-registro').style.display = tab === 'registro' ? 'block' : 'none';
+            document.getElementById('tab-entrar').classList.toggle('activo', tab === 'login');
+            document.getElementById('tab-crear').classList.toggle('activo', tab === 'registro');
+        }
+
+        async function hacerLogin() {
+            const email    = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-pass').value;
+            const msg      = document.getElementById('msg-login');
+            msg.textContent = '';
+            msg.style.color = 'var(--rosa)';
+
+            if (!email || !password) {
+                msg.textContent = 'Completa correo y contraseña.';
+                return;
+            }
+            try {
+                const u = await API.login(email, password);
+                msg.style.color = '#3a7a4a';
+                msg.textContent = `Bienvenido, ${u.nombre}.`;
+                setTimeout(() => {
+                    window.location.href = u.rol === 'admin' ? 'admin.html' : 'index.html';
+                }, 600);
+            } catch (e) {
+                msg.textContent = e.message;
+            }
+        }
+
+        async function hacerRegistro() {
+            const nombre   = document.getElementById('reg-nombre').value.trim();
+            const email    = document.getElementById('reg-email').value.trim();
+            const password = document.getElementById('reg-pass').value;
+            const msg      = document.getElementById('msg-registro');
+            msg.textContent = '';
+            msg.style.color = 'var(--rosa)';
+
+            if (!nombre || !email || !password) {
+                msg.textContent = 'Completa todos los campos.';
+                return;
+            }
+            if (password.length < 6) {
+                msg.textContent = 'La contraseña debe tener al menos 6 caracteres.';
+                return;
+            }
+            try {
+                const u = await API.registro({ nombre, email, password });
+                msg.style.color = '#3a7a4a';
+                msg.textContent = `Cuenta creada. Bienvenido, ${u.nombre}.`;
+                setTimeout(() => { window.location.href = 'index.html'; }, 800);
+            } catch (e) {
+                msg.textContent = e.message;
+            }
+        }
+
+        // Enter key support
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Enter') return;
+            const loginPanel = document.getElementById('panel-login');
+            if (loginPanel.style.display !== 'none') hacerLogin();
+            else hacerRegistro();
+        });
+    </script>
+</body>
+</html>
